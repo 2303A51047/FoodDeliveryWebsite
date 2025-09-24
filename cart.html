@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FoodExpress — Cart</title>
+  <style>
+    body {font-family: Arial, sans-serif; margin:0; padding:0; background:#f6f8fa;}
+    header {background:#fff; padding:15px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+    .container {max-width:800px; margin:20px auto; padding:0 20px;}
+    .card {background:#fff; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.1); padding:20px;}
+    .item {display:flex; align-items:center; gap:15px; border-bottom:1px solid #eee; padding:12px 0;}
+    .item img {width:100px; height:80px; object-fit:cover; border-radius:8px;}
+    .meta {flex:1;}
+    .price {color:#ff6b6b; font-weight:bold;}
+    .qty button {padding:4px 10px; margin:0 5px; border:1px solid #ccc; border-radius:6px; cursor:pointer;}
+    .checkout {margin-top:20px; display:flex; justify-content:space-between; align-items:center;}
+    .btn {padding:10px 14px; border:none; border-radius:6px; background:#ff6b6b; color:#fff; cursor:pointer; font-weight:bold;}
+    .btn:hover {background:#e85c5c;}
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🛒 Your Cart</h2>
+    <a href="menu.html" style="color:#ff6b6b;font-weight:bold;">← Back to Menu</a>
+  </header>
+
+  <div class="container">
+    <div class="card" id="cartCard"></div>
+  </div>
+
+  <script>
+    function renderCart(){
+      const cart = JSON.parse(localStorage.getItem("fe_cart")||"[]");
+      const card = document.getElementById("cartCard");
+      if(cart.length===0){
+        card.innerHTML = "<p>Your cart is empty. <a href='menu.html'>Browse menu</a></p>";
+        return;
+      }
+      let html = "";
+      let subtotal=0;
+      cart.forEach(it=>{
+        subtotal += it.price * it.qty;
+        html += `
+          <div class="item">
+            <img src="${it.img}">
+            <div class="meta">
+              <div><b>${it.name}</b></div>
+              <div class="price">₹${it.price}</div>
+              <div class="qty">
+                <button onclick="changeQty(${it.id},-1)">-</button>
+                ${it.qty}
+                <button onclick="changeQty(${it.id},1)">+</button>
+              </div>
+            </div>
+          </div>`;
+      });
+      html += `<div class="checkout"><div><b>Total:</b> ₹${subtotal}</div>
+               <button class="btn" onclick="checkout()">Checkout</button></div>`;
+      card.innerHTML = html;
+    }
+
+    function changeQty(id, delta){
+      let cart = JSON.parse(localStorage.getItem("fe_cart")||"[]");
+      cart = cart.map(c=>{ if(c.id===id) c.qty=Math.max(0,c.qty+delta); return c; }).filter(c=>c.qty>0);
+      localStorage.setItem("fe_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function checkout(){
+      alert("Order placed successfully! (Demo)");
+      localStorage.removeItem("fe_cart");
+      renderCart();
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>

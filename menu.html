@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FoodExpress — Menu</title>
+  <style>
+    body {font-family: Arial, sans-serif; margin:0; padding:0; background:#f6f8fa;}
+    header {background:#fff; padding:15px; display:flex; justify-content:space-between; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+    .container {max-width:1000px; margin:20px auto; padding:0 20px;}
+    .grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:20px;}
+    .card {background:#fff; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.1); padding:10px;}
+    .card img {width:100%; height:150px; object-fit:cover; border-radius:8px;}
+    .title {font-weight:bold; margin-top:10px;}
+    .price {color:#ff6b6b; font-weight:bold; margin-top:5px;}
+    .btn {margin-top:10px; width:100%; padding:8px; border:none; border-radius:6px; background:#ff6b6b; color:#fff; cursor:pointer;}
+    .btn:hover {background:#e85c5c;}
+    .cart-link {background:#ff6b6b; color:#fff; padding:8px 14px; border-radius:6px; text-decoration:none; font-weight:bold;}
+  </style>
+</head>
+<body>
+  <header>
+    <h2>🍔 FoodExpress Menu</h2>
+    <a href="cart.html" class="cart-link">Cart (<span id="cartCount">0</span>)</a>
+  </header>
+
+  <div class="container">
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <script>
+    const MENU = [
+      {id:1, name:'Margherita Pizza', price:299, img:'https://picsum.photos/id/1080/400/300'},
+      {id:2, name:'Paneer Tikka', price:249, img:'https://picsum.photos/id/292/400/300'},
+      {id:3, name:'Chicken Biryani', price:349, img:'https://picsum.photos/id/1081/400/300'},
+      {id:4, name:'Cold Coffee', price:129, img:'https://picsum.photos/id/1060/400/300'},
+      {id:5, name:'Chocolate Shake', price:149, img:'https://picsum.photos/id/27/400/300'}
+    ];
+
+    const grid = document.getElementById("grid");
+    const cartCount = document.getElementById("cartCount");
+
+    function renderMenu(){
+      grid.innerHTML = "";
+      MENU.forEach(it=>{
+        const card = document.createElement("div");
+        card.className="card";
+        card.innerHTML = `
+          <img src="${it.img}" alt="${it.name}">
+          <div class="title">${it.name}</div>
+          <div class="price">₹${it.price}</div>
+          <button class="btn" onclick="addToCart(${it.id})">Add to Cart</button>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function addToCart(id){
+      let cart = JSON.parse(localStorage.getItem("fe_cart")||"[]");
+      const item = MENU.find(i=>i.id===id);
+      const exist = cart.find(c=>c.id===id);
+      if(exist){ exist.qty++; } else { cart.push({...item, qty:1}); }
+      localStorage.setItem("fe_cart", JSON.stringify(cart));
+      updateCartCount();
+    }
+
+    function updateCartCount(){
+      let cart = JSON.parse(localStorage.getItem("fe_cart")||"[]");
+      cartCount.textContent = cart.reduce((s,i)=>s+i.qty,0);
+    }
+
+    renderMenu();
+    updateCartCount();
+  </script>
+</body>
+</html>
